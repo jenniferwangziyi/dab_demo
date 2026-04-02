@@ -1,0 +1,25 @@
+resources:
+  jobs:
+    dab_demo_job:
+      name: DAB Demo Job
+      tasks:
+        - task_key: create_table
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            base_parameters:
+              catalog_name: ${var.catalog_name}
+              schema_name: ${var.schema_name}
+            notebook_path: ../src/dab_demo_job/Create table in a catalog.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      max_concurrent_runs: 1
+      performance_target: ${var.performance_target}
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}

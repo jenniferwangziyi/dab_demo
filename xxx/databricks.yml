@@ -1,0 +1,47 @@
+# Declarative Automation Bundle configuration, more info here: https://docs.databricks.com/en/dev-tools/bundles/settings.html
+bundle:
+  name: "xxx"
+
+include:
+  - resources/*.yml
+  - resources/*/*.yml
+
+# Custom variables for environment-specific configuration.
+# Reference these in resource files with ${var.<variable_name>}.
+variables:
+  catalog_name:
+    description: The Unity Catalog catalog to use.
+    default: jennifer_wang
+  schema_name:
+    description: The schema within the catalog.
+    default: default
+  performance_target:
+    description: Performance target for jobs.
+    default: PERFORMANCE_OPTIMIZED
+
+targets:
+  # The 'dev' target, for development purposes. This target is the default.
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-984752964297111.11.azuredatabricks.net
+    variables:
+      catalog_name: jennifer_wang_dev
+      schema_name: dev
+
+  # The 'prod' target, used for production deployment.
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-984752964297111.11.azuredatabricks.net
+      # We always use /Users/jennifer.wang@databricks.com for all resources to make sure we only have a single copy.
+      root_path: /Users/jennifer.wang@databricks.com/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog_name: jennifer_wang
+      schema_name: prod
+      performance_target: COST_OPTIMIZED
+    run_as:
+      # This runs as jennifer.wang@databricks.com in production. We could also use a service principal here,
+      # see https://docs.databricks.com/dev-tools/bundles/permissions.html.
+      user_name: jennifer.wang@databricks.com
