@@ -1,0 +1,68 @@
+resources:
+  jobs:
+    dab_demo_parameterized_pipeline:
+      name: DAB Demo - Parameterized Pipeline
+      job_clusters:
+        - job_cluster_key: pipeline_cluster
+          new_cluster:
+            cluster_name: ""
+            data_security_mode: SINGLE_USER
+            enable_elastic_disk: true
+            is_single_node: true
+            kind: CLASSIC_PREVIEW
+            node_type_id: Standard_DS3_v2
+            spark_conf:
+              "spark.master": "local[*]"
+            spark_version: 15.4.x-scala2.12
+      tasks:
+        - task_key: ingest
+          job_cluster_key: pipeline_cluster
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            base_parameters:
+              catalog_name: '{{job.parameters.catalog_name}}'
+            notebook_path: ../src/dab_demo_parameterized_pipeline/01_ingest.py
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: transform
+          depends_on:
+            - task_key: ingest
+          job_cluster_key: pipeline_cluster
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            base_parameters:
+              catalog_name: '{{job.parameters.catalog_name}}'
+            notebook_path: ../src/dab_demo_parameterized_pipeline/02_transform.py
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: aggregate
+          depends_on:
+            - task_key: transform
+          job_cluster_key: pipeline_cluster
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            base_parameters:
+              catalog_name: '{{job.parameters.catalog_name}}'
+            notebook_path: ../src/dab_demo_parameterized_pipeline/03_aggregate.py
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+      parameters:
+        - name: catalog_name
+          default: ${var.catalog_name}
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}
