@@ -20,7 +20,7 @@ targets:
       host: https://adb-984752964297111.11.azuredatabricks.net
     variables:
       catalog_name: jennifer_wang
-
+ 
   # The 'prod' target, used for production deployment.
   prod:
     mode: production
