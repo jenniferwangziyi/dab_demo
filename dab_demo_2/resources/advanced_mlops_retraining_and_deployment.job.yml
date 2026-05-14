@@ -1,0 +1,56 @@
+resources:
+  jobs:
+    advanced_mlops_retraining_and_deployment:
+      name: Advanced MLOPS - Retraining and Deployment
+      tasks:
+        - task_key: Drift_detection
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/advanced_mlops_retraining_and_deployment/08_drift_detection.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Check_Violations
+          depends_on:
+            - task_key: Drift_detection
+          condition_task:
+            left: '{{tasks.Drift_detection.values.all_violations_count}}'
+            op: GREATER_THAN
+            right: "0"
+          disabled: false
+          email_notifications: {}
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Model_training
+          depends_on:
+            - outcome: "true"
+              task_key: Check_Violations
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/advanced_mlops_retraining_and_deployment/02_model_training_hpo_optuna.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Register_model
+          depends_on:
+            - task_key: Model_training
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/advanced_mlops_retraining_and_deployment/03b_from_notebook_to_models_in_uc.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}
