@@ -6,6 +6,7 @@ resources:
         - task_key: Drift_detection
           disabled: false
           email_notifications: {}
+          environment_key: prod
           notebook_task:
             notebook_path: ../src/advanced_mlops_retraining_and_deployment/08_drift_detection.ipynb
             source: WORKSPACE
@@ -30,6 +31,7 @@ resources:
               task_key: Check_Violations
           disabled: false
           email_notifications: {}
+          environment_key: prod
           notebook_task:
             notebook_path: ../src/advanced_mlops_retraining_and_deployment/02_model_training_hpo_optuna.ipynb
             source: WORKSPACE
@@ -41,12 +43,21 @@ resources:
             - task_key: Model_training
           disabled: false
           email_notifications: {}
+          environment_key: prod
           notebook_task:
             notebook_path: ../src/advanced_mlops_retraining_and_deployment/03b_from_notebook_to_models_in_uc.ipynb
             source: WORKSPACE
           run_if: ALL_SUCCESS
           timeout_seconds: 0
           webhook_notifications: {}
+      environments:
+        - environment_key: prod
+          spec:
+            client: "1"
+            dependencies:
+              - mlflow
+              - scikit-learn
+              - optuna
       email_notifications:
         no_alert_for_skipped_runs: false
       max_concurrent_runs: 1

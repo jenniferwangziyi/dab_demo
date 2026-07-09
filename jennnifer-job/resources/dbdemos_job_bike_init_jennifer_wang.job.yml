@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    dbdemos_job_bike_init_jennifer_wang:
+      name: dbdemos_job_bike_init_jennifer_wang
+      tasks:
+        - task_key: init_data
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/dbdemos_job_bike_init_jennifer_wang/01-Bike-Data-generator.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+        - task_key: start_sdp_pipeline
+          depends_on:
+            - task_key: init_data
+          disabled: false
+          email_notifications: {}
+          pipeline_task:
+            full_refresh: true
+            pipeline_id: 499c5074-ccd8-4492-ae52-b9f7fc65aaa8
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      max_concurrent_runs: 1
+      timeout_seconds: 0
+      webhook_notifications: {}
